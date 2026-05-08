@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SucculentsBox Internal SEO Dashboard</title>
+  <style>
+    :root {
+      --bg: #f6f8f3;
+      --panel: #ffffff;
+      --panel-soft: #eef5ea;
+      --text: #223127;
+      --muted: #6c7a70;
+      --brand: #5d8f61;
+      --brand-dark: #3e6b42;
+      --accent: #d7a84f;
+      --danger: #b94a48;
+      --border: #dce6d7;
+      --shadow: 0 14px 35px rgba(38, 60, 44, 0.10);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+    }
+
+    aside {
+      background: #213526;
+      color: #fff;
+      padding: 24px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #86b878, #d8b15f);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #203225;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #bdd0bf;
+    }
+
+    .nav-group-title {
+      color: #a8bea9;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin: 22px 10px 8px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: #eaf3e9;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      transition: 0.18s ease;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      background: rgba(255,255,255,0.12);
+    }
+
+    main {
+      padding: 28px;
+      overflow: auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .topbar h2 {
+      font-size: 30px;
+      margin: 0 0 5px;
+    }
+
+    .topbar p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 14px;
+      color: var(--muted);
+      font-size: 13px;
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .cards-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cards-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .two-col { grid-template-columns: 1.15fr 0.85fr; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .metric .label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .metric .value {
+      font-size: 28px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+
+    .metric .note {
+      color: var(--brand-dark);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 14px 0 7px;
+      font-weight: 600;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea { min-height: 96px; resize: vertical; }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button.primary,
+    button.secondary,
+    button.danger {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 15px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.18s ease;
+    }
+
+    button.primary { background: var(--brand); color: #fff; }
+    button.primary:hover { background: var(--brand-dark); }
+    button.secondary { background: var(--panel-soft); color: var(--brand-dark); }
+    button.danger { background: #fae6e5; color: var(--danger); }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 10px;
+      text-align: left;
+      font-size: 13px;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 800;
+      background: #fbfcfa;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 12px;
+      background: var(--panel-soft);
+      color: var(--brand-dark);
+      margin: 2px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .preview-box {
+      background: #fbfcfa;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      white-space: pre-wrap;
+      color: #3a463d;
+      min-height: 190px;
+    }
+
+    .image-uploader {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      background: #fbfcfa;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: #213526;
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      display: none;
+      max-width: 360px;
+      z-index: 10;
+    }
+
+    .toast.show { display: block; }
+
+    @media (max-width: 1000px) {
+      .app { grid-template-columns: 1fr; }
+      aside { position: relative; height: auto; }
+      .cards-4, .cards-3, .two-col, .row, .row-3 { grid-template-columns: 1fr; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="logo">SB</div>
+        <div>
+          <h1>SucculentsBox</h1>
+          <p>Internal SEO Dashboard</p>
+        </div>
+      </div>
+
+      <div class="nav-group-title">Workspace</div>
+      <button class="nav-btn active" data-view="overview">Overview <span>⌘1</span></button>
+      <button class="nav-btn" data-view="listing">Listing <span>⌘2</span></button>
+      <button class="nav-btn" data-view="collection">Collection <span>⌘3</span></button>
+      <button class="nav-btn" data-view="blog">Blog Post <span>⌘4</span></button>
+      <button class="nav-btn" data-view="keywords">Keyword Research <span>⌘5</span></button>
+      <button class="nav-btn" data-view="images">Images <span>⌘6</span></button>
+
+      <div class="nav-group-title">Integrations</div>
+      <button class="nav-btn" data-view="integrations">Sheets + Slack <span>⚙</span></button>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <h2 id="pageTitle">Overview</h2>
+          <p id="pageSubtitle">Track listing tasks, content optimization, keywords, and asset workflow.</p>
+        </div>
+        <div class="status-pill" id="syncStatus">Last sync: not connected</div>
+      </div>
+
+      <section id="overview" class="view active">
+        <div class="grid cards-4">
+          <div class="card metric"><div class="label">Listings queued</div><div class="value" id="metricListings">12</div><div class="note">Shopify, AMZ, Etsy, Walmart</div></div>
+          <div class="card metric"><div class="label">Collections to optimize</div><div class="value">8</div><div class="note">3 new, 5 old</div></div>
+          <div class="card metric"><div class="label">Blog drafts</div><div class="value">6</div><div class="note">2 new, 4 refreshes</div></div>
+          <div class="card metric"><div class="label">Keyword gaps</div><div class="value">34</div><div class="note">Across 4 channels</div></div>
+        </div>
+
+        <div class="grid two-col" style="margin-top:18px;">
+          <div class="card">
+            <div class="section-title"><h3>Priority Workflow</h3><span class="tag">This week</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Task</th><th>Channel</th><th>Owner</th><th>Status</th></tr></thead>
+                <tbody id="workflowRows"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="section-title"><h3>SEO Checklist</h3></div>
+            <p><span class="tag">Product Master</span><span class="tag">Functional Features</span><span class="tag">Cost</span><span class="tag">Keywords</span><span class="tag">Inventory</span><span class="tag">UPC</span><span class="tag">Weight</span><span class="tag">Đúng Collection</span></p>
+            <div class="preview-box">1. Pull product data from Products Master\n2. Map features and benefits\n3. Validate SKU, UPC, inventory, weight, cost\n4. Add đúng Collection\n5. Generate marketplace copy\n6. Push completed task to Google Sheets\n7. Notify Slack</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="listing" class="view">
+        <div class="grid two-col">
+          <div class="card">
+            <div class="section-title"><h3>Listing Builder</h3><span class="tag">Shopify CSV • AMZ • Etsy • Walmart</span></div>
+            <div class="row">
+              <div><label>Marketplace</label><select id="listingMarketplace"><option>Shopify CSV - Copy listing</option><option>AMZ</option><option>Etsy</option><option>Walmart</option></select></div>
+              <div><label>Product Master SKU</label><input id="sku" placeholder="SB-HAWORTHIA-4IN" /></div>
+            </div>
+            <label>Product Name</label><input id="productName" placeholder="Haworthia Zebra Succulent 4 inch" />
+            <label>Functional Features</label><textarea id="features" placeholder="Low-maintenance, pet-safe placement note, bright indirect light..."></textarea>
+            <div class="row-3">
+              <div><label>Cost</label><input id="cost" type="number" placeholder="3.25" /></div>
+              <div><label>Inventory</label><input id="inventory" type="number" placeholder="120" /></div>
+              <div><label>Weight</label><input id="weight" placeholder="0.8 lb" /></div>
+            </div>
+            <div class="row">
+              <div><label>UPC Barcode</label><input id="upc" placeholder="012345678905" /></div>
+              <div><label>Add đúng Collection</label><input id="collection" placeholder="Indoor Succulents" /></div>
+            </div>
+            <label>Target Keywords</label><textarea id="listingKeywords" placeholder="zebra succulent, haworthia plant, indoor succulent gift"></textarea>
+            <div class="btn-row">
+              <button class="primary" onclick="generateListingCopy()">Generate Listing Copy</button>
+              <button class="secondary" onclick="sendToSheets('listing')">Send to Google Sheets</button>
+              <button class="secondary" onclick="notifySlack('Listing task updated')">Notify Slack</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="section-title"><h3>Copy Preview</h3></div>
+            <div id="listingPreview" class="preview-box">Generated listing copy will appear here.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="collection" class="view">
+        <div class="grid two-col">
+          <div class="card">
+            <div class="section-title"><h3>Collection SEO</h3></div>
+            <div class="row">
+              <div><label>Action</label><select id="collectionAction"><option>Create New Collection</option><option>Optimize Old Collection</option></select></div>
+              <div><label>Collection Name</label><input id="collectionName" placeholder="Pet-Friendly Succulents" /></div>
+            </div>
+            <label>Primary Keyword</label><input id="collectionKeyword" placeholder="pet friendly succulents" />
+            <label>Collection Intent / Notes</label><textarea id="collectionNotes" placeholder="Customers looking for safe-looking decor plants for homes with pets..."></textarea>
+            <div class="btn-row">
+              <button class="primary" onclick="generateCollectionBrief()">Generate Collection Brief</button>
+              <button class="secondary" onclick="sendToSheets('collection')">Send to Sheets</button>
+            </div>
+          </div>
+          <div class="card"><div class="section-title"><h3>Collection Preview</h3></div><div id="collectionPreview" class="preview-box"></div></div>
+        </div>
+      </section>
+
+      <section id="blog" class="view">
+        <div class="grid two-col">
+          <div class="card">
+            <div class="section-title"><h3>Blog Post Planner</h3></div>
+            <div class="row">
+              <div><label>Action</label><select id="blogAction"><option>Create New Blog</option><option>Optimize Old Blog</option></select></div>
+              <div><label>Target Keyword</label><input id="blogKeyword" placeholder="how to care for succulents indoors" /></div>
+            </div>
+            <label>Working Title</label><input id="blogTitle" placeholder="How to Care for Succulents Indoors" />
+            <label>Search Intent / Content Notes</label><textarea id="blogNotes" placeholder="Beginner-friendly guide, watering, light, soil, common mistakes..."></textarea>
+            <div class="btn-row">
+              <button class="primary" onclick="generateBlogBrief()">Generate Blog Brief</button>
+              <button class="secondary" onclick="sendToSheets('blog')">Send to Sheets</button>
+            </div>
+          </div>
+          <div class="card"><div class="section-title"><h3>Blog Brief Preview</h3></div><div id="blogPreview" class="preview-box"></div></div>
+        </div>
+      </section>
+
+      <section id="keywords" class="view">
+        <div class="card">
+          <div class="section-title"><h3>Keyword Research</h3><span class="tag">Shopify • AMZ • Etsy • Walmart</span></div>
+          <div class="row-3">
+            <div><label>Channel</label><select id="keywordChannel"><option>Shopify</option><option>AMZ</option><option>Etsy</option><option>Walmart</option></select></div>
+            <div><label>Seed Keyword</label><input id="seedKeyword" placeholder="succulent gift box" /></div>
+            <div><label>Intent</label><select id="keywordIntent"><option>Commercial</option><option>Informational</option><option>Transactional</option><option>Collection</option></select></div>
+          </div>
+          <div class="btn-row"><button class="primary" onclick="generateKeywordIdeas()">Generate Keyword Ideas</button><button class="secondary" onclick="sendToSheets('keywords')">Send to Sheets</button></div>
+          <div class="table-wrap" style="margin-top:18px;">
+            <table><thead><tr><th>Keyword</th><th>Channel</th><th>Intent</th><th>Priority</th><th>Content Target</th></tr></thead><tbody id="keywordRows"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <section id="images" class="view">
+        <div class="grid two-col">
+          <div class="card">
+            <div class="section-title"><h3>Image Workflow</h3></div>
+            <div class="image-uploader">
+              <p><strong>Drop image files here</strong></p>
+              <p style="color:var(--muted);">Demo UI only. Add a backend or Apps Script endpoint for real uploads.</p>
+              <input type="file" id="imageInput" multiple accept="image/*" />
+            </div>
+            <label>Alt Text Keyword</label><input id="altKeyword" placeholder="rare succulent arrangement" />
+            <div class="btn-row"><button class="primary" onclick="generateAltText()">Generate Alt Text</button><button class="secondary" onclick="sendToSheets('images')">Send Metadata to Sheets</button></div>
+          </div>
+          <div class="card"><div class="section-title"><h3>Image Metadata Preview</h3></div><div id="imagePreview" class="preview-box"></div></div>
+        </div>
+      </section>
+
+      <section id="integrations" class="view">
+        <div class="grid two-col">
+          <div class="card">
+            <div class="section-title"><h3>Google Sheets via Apps Script</h3></div>
+            <label>Apps Script Web App URL</label>
+            <input id="appsScriptUrl" placeholder="https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec" />
+            <label>Sheet Tab Name</label>
+            <input id="sheetTab" placeholder="SEO Dashboard Tasks" />
+            <div class="btn-row"><button class="primary" onclick="saveSettings()">Save Settings</button><button class="secondary" onclick="sendToSheets('test')">Test Sheet Connection</button></div>
+          </div>
+          <div class="card">
+            <div class="section-title"><h3>Slack Webhook</h3></div>
+            <label>Slack Incoming Webhook URL</label>
+            <input id="slackWebhookUrl" placeholder="https://hooks.slack.com/services/XXX/YYY/ZZZ" />
+            <label>Default Channel Note</label>
+            <input id="slackNote" placeholder="#seo-content or internal workflow channel" />
+            <div class="btn-row"><button class="primary" onclick="saveSettings()">Save Settings</button><button class="secondary" onclick="notifySlack('Test message from SucculentsBox SEO Dashboard')">Test Slack</button></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <div class="section-title"><h3>Sample Google Apps Script Backend</h3></div>
+          <div class="preview-box">function doPost(e) {
+  const payload = JSON.parse(e.postData.contents);
+  const ss = SpreadsheetApp.openById('YOUR_SPREADSHEET_ID');
+  const sheet = ss.getSheetByName(payload.sheetTab || 'SEO Dashboard Tasks');
+
+  sheet.appendRow([
+    new Date(),
+    payload.type,
+    payload.marketplace || '',
+    payload.sku || '',
+    payload.title || '',
+    JSON.stringify(payload.data || {})
+  ]);
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      workflow: [
+        { task: 'Create Shopify CSV copy for Haworthia line', channel: 'Shopify', owner: 'SEO Team', status: 'In progress' },
+        { task: 'Refresh Etsy titles for giftable succulent bundles', channel: 'Etsy', owner: 'Marketplace', status: 'Queued' },
+        { task: 'Optimize old collection: Indoor Succulents', channel: 'Shopify', owner: 'Content', status: 'Review' },
+        { task: 'Keyword gap research for Walmart listings', channel: 'Walmart', owner: 'SEO Team', status: 'Queued' }
+      ],
+      settings: JSON.parse(localStorage.getItem('sbSeoSettings') || '{}')
+    };
+
+    const pageMeta = {
+      overview: ['Overview', 'Track listing tasks, content optimization, keywords, and asset workflow.'],
+      listing: ['Listing', 'Build marketplace listing copy from product master data.'],
+      collection: ['Collection', 'Create new collections or optimize old collection pages.'],
+      blog: ['Blog Post', 'Plan new blog posts and refresh old content.'],
+      keywords: ['Keyword Research', 'Research keywords by Shopify, AMZ, Etsy, and Walmart.'],
+      images: ['Images', 'Generate image metadata, alt text, and optimization notes.'],
+      integrations: ['Sheets + Slack', 'Connect Google Apps Script and Slack webhook endpoints.']
+    };
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    function switchView(view) {
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.view === view));
+      document.querySelectorAll('.view').forEach(section => section.classList.toggle('active', section.id === view));
+      document.getElementById('pageTitle').textContent = pageMeta[view][0];
+      document.getElementById('pageSubtitle').textContent = pageMeta[view][1];
+    }
+
+    function renderWorkflow() {
+      document.getElementById('workflowRows').innerHTML = state.workflow.map(item => `
+        <tr>
+          <td>${escapeHtml(item.task)}</td>
+          <td><span class="tag">${escapeHtml(item.channel)}</span></td>
+          <td>${escapeHtml(item.owner)}</td>
+          <td>${escapeHtml(item.status)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function generateListingCopy() {
+      const marketplace = val('listingMarketplace');
+      const productName = val('productName') || 'Product Name';
+      const keywords = val('listingKeywords') || 'primary keyword, secondary keyword';
+      const features = val('features') || 'Feature 1, Feature 2, Feature 3';
+      const collection = val('collection') || 'Recommended Collection';
+
+      document.getElementById('listingPreview').textContent = `Marketplace: ${marketplace}\n\nSEO Title:\n${productName} | SucculentsBox\n\nMeta / Search Description:\nShop ${productName}, a beautiful low-maintenance succulent from SucculentsBox. Ideal for gifting, home decor, and plant lovers.\n\nBullet Features:\n- ${features.split(',').map(x => x.trim()).filter(Boolean).join('\n- ')}\n\nTarget Keywords:\n${keywords}\n\nCollection Mapping:\n${collection}\n\nInternal QA:\nCheck SKU, cost, inventory, UPC barcode, product weight, image alt text, and marketplace-specific requirements before publish.`;
+
+      toast('Listing copy generated.');
+    }
+
+    function generateCollectionBrief() {
+      const action = val('collectionAction');
+      const name = val('collectionName') || 'Collection Name';
+      const keyword = val('collectionKeyword') || 'primary collection keyword';
+      const notes = val('collectionNotes') || 'Collection notes';
+
+      document.getElementById('collectionPreview').textContent = `${action}\n\nCollection: ${name}\nPrimary Keyword: ${keyword}\n\nSEO Title:\n${name} | SucculentsBox\n\nCollection Intro:\nCreate a helpful, conversion-focused intro that explains who this collection is for, what makes the plants useful, and why customers should buy from SucculentsBox.\n\nOptimization Notes:\n${notes}\n\nRecommended Modules:\n- Best sellers\n- Care tips\n- FAQs\n- Internal links to related collections\n- Product cards with keyword-rich alt text`;
+      toast('Collection brief generated.');
+    }
+
+    function generateBlogBrief() {
+      const action = val('blogAction');
+      const title = val('blogTitle') || 'Blog Post Title';
+      const keyword = val('blogKeyword') || 'target keyword';
+      const notes = val('blogNotes') || 'Content notes';
+
+      document.getElementById('blogPreview').textContent = `${action}\n\nTitle: ${title}\nTarget Keyword: ${keyword}\n\nSuggested Outline:\n1. Intro answering the search intent quickly\n2. Key care or buying advice\n3. Common mistakes\n4. Product or collection recommendations\n5. FAQ section\n6. Internal links to relevant collections and products\n\nOptimization Notes:\n${notes}\n\nOn-page SEO:\n- H1 contains target keyword\n- H2s use related questions\n- Add original images with descriptive alt text\n- Add product/collection CTAs naturally`;
+      toast('Blog brief generated.');
+    }
+
+    function generateKeywordIdeas() {
+      const channel = val('keywordChannel');
+      const seed = val('seedKeyword') || 'succulent gift box';
+      const intent = val('keywordIntent');
+      const modifiers = ['best', 'rare', 'indoor', 'gift', 'subscription', 'care', 'near me', 'low maintenance'];
+
+      document.getElementById('keywordRows').innerHTML = modifiers.map((mod, index) => `
+        <tr>
+          <td>${escapeHtml(mod + ' ' + seed)}</td>
+          <td>${escapeHtml(channel)}</td>
+          <td>${escapeHtml(intent)}</td>
+          <td>${index < 3 ? 'High' : index < 6 ? 'Medium' : 'Test'}</td>
+          <td>${channel === 'Shopify' ? 'Collection / Blog' : 'Marketplace Listing'}</td>
+        </tr>
+      `).join('');
+      toast('Keyword ideas generated.');
+    }
+
+    function generateAltText() {
+      const keyword = val('altKeyword') || 'succulent plant';
+      const files = document.getElementById('imageInput').files;
+      const names = [...files].map(file => file.name).join('\n') || 'No files selected';
+      document.getElementById('imagePreview').textContent = `Selected Files:\n${names}\n\nAlt Text Template:\n${keyword} from SucculentsBox in a natural planter setting\n\nFilename Template:\n${keyword.toLowerCase().replaceAll(' ', '-')}-succulentsbox.jpg\n\nImage SEO Checklist:\n- Compress image\n- Use descriptive filename\n- Add alt text with natural keyword usage\n- Match product or collection intent\n- Avoid keyword stuffing`;
+      toast('Image metadata generated.');
+    }
+
+    function saveSettings() {
+      state.settings = {
+        appsScriptUrl: val('appsScriptUrl'),
+        sheetTab: val('sheetTab'),
+        slackWebhookUrl: val('slackWebhookUrl'),
+        slackNote: val('slackNote')
+      };
+      localStorage.setItem('sbSeoSettings', JSON.stringify(state.settings));
+      toast('Settings saved locally in this browser.');
+    }
+
+    async function sendToSheets(type) {
+      const settings = loadSettingsFromInputs();
+      if (!settings.appsScriptUrl) {
+        toast('Add your Google Apps Script Web App URL first.');
+        return;
+      }
+
+      const payload = buildPayload(type, settings);
+
+      try {
+        const response = await fetch(settings.appsScriptUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        document.getElementById('syncStatus').textContent = `Last sync: ${new Date().toLocaleString()}`;
+        toast('Sent to Google Sheets endpoint.');
+      } catch (error) {
+        toast('Google Sheets sync failed: ' + error.message);
+      }
+    }
+
+    async function notifySlack(message) {
+      const settings = loadSettingsFromInputs();
+      if (!settings.slackWebhookUrl) {
+        toast('Add your Slack webhook URL first.');
+        return;
+      }
+
+      try {
+        await fetch(settings.slackWebhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: `🌵 SucculentsBox SEO Dashboard: ${message}`
+          })
+        });
+        toast('Slack notification sent.');
+      } catch (error) {
+        toast('Slack notification failed: ' + error.message);
+      }
+    }
+
+    function buildPayload(type, settings) {
+      return {
+        type,
+        sheetTab: settings.sheetTab || 'SEO Dashboard Tasks',
+        marketplace: val('listingMarketplace'),
+        sku: val('sku'),
+        title: val('productName') || val('blogTitle') || val('collectionName'),
+        data: {
+          productName: val('productName'),
+          features: val('features'),
+          cost: val('cost'),
+          inventory: val('inventory'),
+          upc: val('upc'),
+          weight: val('weight'),
+          collection: val('collection'),
+          keywords: val('listingKeywords') || val('seedKeyword') || val('blogKeyword') || val('collectionKeyword'),
+          timestamp: new Date().toISOString()
+        }
+      };
+    }
+
+    function loadSettingsFromInputs() {
+      return {
+        appsScriptUrl: val('appsScriptUrl') || state.settings.appsScriptUrl,
+        sheetTab: val('sheetTab') || state.settings.sheetTab,
+        slackWebhookUrl: val('slackWebhookUrl') || state.settings.slackWebhookUrl,
+        slackNote: val('slackNote') || state.settings.slackNote
+      };
+    }
+
+    function hydrateSettings() {
+      document.getElementById('appsScriptUrl').value = state.settings.appsScriptUrl || '';
+      document.getElementById('sheetTab').value = state.settings.sheetTab || 'SEO Dashboard Tasks';
+      document.getElementById('slackWebhookUrl').value = state.settings.slackWebhookUrl || '';
+      document.getElementById('slackNote').value = state.settings.slackNote || '#seo-content';
+    }
+
+    function val(id) {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>'"]/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[char]));
+    }
+
+    function toast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    renderWorkflow();
+    hydrateSettings();
+  </script>
+</body>
+</html>
